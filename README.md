@@ -1,7 +1,7 @@
 # fontsource
 
-[![CI](https://img.shields.io/github/actions/workflow/status/sagikazarmark/fontsource/ci.yaml?style=flat-square&label=CI)](https://github.com/sagikazarmark/fontsource/actions/workflows/ci.yaml)
-[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/sagikazarmark/fontsource/badge?style=flat-square)](https://securityscorecards.dev/viewer/?uri=github.com/sagikazarmark/fontsource)
+[![CI](https://img.shields.io/github/actions/workflow/status/sagikazarmark/fontsource-rs/ci.yaml?style=flat-square&label=CI)](https://github.com/sagikazarmark/fontsource-rs/actions/workflows/ci.yaml)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/sagikazarmark/fontsource-rs/badge?style=flat-square)](https://securityscorecards.dev/viewer/?uri=github.com/sagikazarmark/fontsource-rs)
 [![crates.io](https://img.shields.io/crates/v/fontsource?style=flat-square)](https://crates.io/crates/fontsource)
 [![docs.rs](https://img.shields.io/docsrs/fontsource?style=flat-square)](https://docs.rs/fontsource)
 [![Rust version](https://img.shields.io/crates/msrv/fontsource?style=flat-square)](https://crates.io/crates/fontsource)
