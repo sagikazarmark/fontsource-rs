@@ -221,3 +221,5 @@ jobs:
     name: Artifacts
     if: github.event_name != 'schedule'
     uses: ./.github/workflows/artifacts.yaml
+    secrets:
+      CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
