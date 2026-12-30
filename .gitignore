@@ -1,0 +1,9 @@
+/.devenv*
+/devenv.local.nix
+/devenv.local.yaml
+/.direnv/
+/.env
+/target/
+/fonts/
+/result
+/result-*

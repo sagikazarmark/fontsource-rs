@@ -1,0 +1,86 @@
+[
+  {
+    "id": "abel",
+    "family": "Abel",
+    "subsets": [
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "styles": [
+      "normal"
+    ],
+    "defSubset": "latin",
+    "variable": false,
+    "lastModified": "2025-05-30",
+    "category": "sans-serif",
+    "license": "OFL-1.1",
+    "type": "google"
+  },
+  {
+    "id": "inter",
+    "family": "Inter",
+    "subsets": [
+      "cyrillic",
+      "cyrillic-ext",
+      "greek",
+      "greek-ext",
+      "latin",
+      "latin-ext",
+      "vietnamese"
+    ],
+    "weights": [
+      100,
+      200,
+      300,
+      400,
+      500,
+      600,
+      700,
+      800,
+      900
+    ],
+    "styles": [
+      "italic",
+      "normal"
+    ],
+    "defSubset": "latin",
+    "variable": true,
+    "lastModified": "2026-12-08",
+    "category": "sans-serif",
+    "license": "OFL-1.1",
+    "type": "google"
+  },
+  {
+    "id": "noto-sans-jp",
+    "family": "Noto Sans JP",
+    "subsets": [
+      "cyrillic",
+      "japanese",
+      "latin",
+      "latin-ext",
+      "vietnamese"
+    ],
+    "weights": [
+      100,
+      200,
+      300,
+      400,
+      500,
+      600,
+      700,
+      800,
+      900
+    ],
+    "styles": [
+      "normal"
+    ],
+    "defSubset": "latin",
+    "variable": true,
+    "lastModified": "2026-10-01",
+    "category": "sans-serif",
+    "license": "OFL-1.1",
+    "type": "google"
+  }
+]

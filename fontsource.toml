@@ -1,0 +1,11 @@
+#:schema ./schemas/fonts.schema.json
+
+[[fonts]]
+id = "roboto"
+weights = [400, 700]
+subsets = ["latin", "latin-ext"]
+format = "ttf"
+
+[[fonts]]
+id = "inter"
+axis = "wght"

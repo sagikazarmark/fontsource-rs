@@ -1,0 +1,38 @@
+{
+  "id": "abel",
+  "family": "Abel",
+  "subsets": [
+    "latin"
+  ],
+  "weights": [
+    400
+  ],
+  "styles": [
+    "normal"
+  ],
+  "defSubset": "latin",
+  "variable": false,
+  "lastModified": "2025-05-30",
+  "category": "sans-serif",
+  "license": "OFL-1.1",
+  "type": "google",
+  "version": "v18",
+  "source": "https://github.com/google/fonts",
+  "npmVersion": "5.3.1",
+  "unicodeRange": {
+    "latin": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"
+  },
+  "variants": {
+    "400": {
+      "normal": {
+        "latin": {
+          "url": {
+            "woff2": "https://cdn.jsdelivr.net/fontsource/fonts/abel@5.3.1/latin-400-normal.woff2",
+            "woff": "https://cdn.jsdelivr.net/fontsource/fonts/abel@5.3.1/latin-400-normal.woff",
+            "ttf": "https://cdn.jsdelivr.net/fontsource/fonts/abel@5.3.1/latin-400-normal.ttf"
+          }
+        }
+      }
+    }
+  }
+}

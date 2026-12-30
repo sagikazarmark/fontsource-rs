@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "23 6 * * 1"
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      release_sha:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_PROFILE_DEV_DEBUG: "0"
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            toolchain: "1.91.0"
+          - os: macos-latest
+            toolchain: stable
+          - os: windows-latest
+            toolchain: stable
+    runs-on: ${{ matrix.os }}
+    steps:
+      - &checkout
+        name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.release_sha || github.sha }}
+          persist-credentials: false
+      - run: rustup toolchain install ${{ matrix.toolchain }} --profile minimal
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - run: cargo +${{ matrix.toolchain }} test --workspace --all-features --locked
+
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout
+      - uses: sagikazarmark/setup-devenv@e37feb35a23781b60257c52d6ecdffb1dfbd3247 # v0.5.0
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+          cmd-format: devenv shell -- {0}
+      - run: devenv shell -- just ci
+      - name: Verify packages
+        if: ${{ !inputs.release_sha }}
+        run: devenv shell -- just package
+      - name: Verify publication of both crates
+        if: inputs.release_sha
+        run: devenv shell -- cargo publish --dry-run --workspace --locked
+      - name: Check the live catalog and locked example
+        if: ${{ !inputs.release_sha && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+        run: |
+          devenv shell -- just test-live
+          devenv shell -- just run sync --offline
+          devenv shell -- just run coverage --family roboto --language hu
+          devenv shell -- just run sync --offline --output target/offline
+          diff -r fonts target/offline
+          devenv shell -- just run sync --offline --layout family -o target/families
+          devenv shell -- just run coverage --layout family -o target/families --family roboto --language hu
+
+  artifacts:
+    name: Artifacts
+    # Release already calls the builder in parallel with CI.
+    if: ${{ !inputs.release_sha && github.event_name != 'schedule' }}
+    uses: ./.github/workflows/artifacts.yaml

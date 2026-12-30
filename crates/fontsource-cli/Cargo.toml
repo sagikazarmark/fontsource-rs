@@ -1,0 +1,35 @@
+[package]
+name = "fontsource-cli"
+version.workspace = true
+description = "Search and sync version-locked Fontsource fonts"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories = ["command-line-utilities", "development-tools"]
+# The integration suite embeds the workspace example and JSON schemas.
+exclude = ["/default.nix", "/tests/sync.rs"]
+
+[dependencies]
+fontsource = { workspace = true, features = ["project", "reqwest"] }
+
+anyhow = { workspace = true }
+clap = { version = "4", features = ["derive"] }
+clap_complete = "4"
+serde_json = { workspace = true }
+tokio = { workspace = true, features = ["rt", "macros"] }
+
+[dev-dependencies]
+jsonschema = { version = "0.67", default-features = false }
+tempfile = { workspace = true }
+toml = { workspace = true }
+wiremock = { workspace = true }
+
+[[bin]]
+name = "fontsource"
+path = "src/main.rs"
+doc = false
+
+[lints]
+workspace = true

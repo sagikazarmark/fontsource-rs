@@ -1,0 +1,64 @@
+[package]
+name = "fontsource"
+version.workspace = true
+description = "Async Fontsource catalog, package resolver and verified font downloads"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories = ["api-bindings", "text-processing", "wasm"]
+
+[features]
+default = ["reqwest"]
+# Manifest and filesystem support is native only.
+project = ["dep:toml", "dep:toml_edit", "dep:ttf-parser", "dep:woff"]
+reqwest = ["dep:reqwest"]
+
+[dependencies]
+anyhow = { workspace = true }
+bytes = "1"
+chrono = { version = "0.4", default-features = false, features = ["std", "serde"] }
+hex = "0.4"
+http = "1"
+http-body = "1"
+http-body-util = "0.1"
+# Match the generator pinned in the justfile.
+oas3-gen-support = { version = "=0.29.0", default-features = false }
+regex = "1"
+reqwest = { version = "0.13", default-features = false, features = ["rustls"], optional = true }
+semver = "1"
+serde = { workspace = true }
+serde_json = { workspace = true }
+serde_path_to_error = "0.1"
+serde_with = "3"
+sha2 = { workspace = true }
+thiserror = "2"
+tokio = { workspace = true, features = ["sync"] }
+tower-service = "0.3"
+url = "2"
+validator = { version = "0.21", features = ["derive"] }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+dirs = "6"
+tempfile = { workspace = true }
+tokio = { workspace = true, features = ["fs", "rt"] }
+toml = { workspace = true, optional = true }
+toml_edit = { version = "0.25", optional = true }
+ttf-parser = { version = "0.25", optional = true }
+woff = { version = "0.6.4", optional = true }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+tokio = { workspace = true, features = ["rt", "macros"] }
+tower = { version = "0.5", features = ["util"] }
+wiremock = { workspace = true }
+
+[target.'cfg(target_arch = "wasm32")'.dev-dependencies]
+tower-worker-fetch = "0.4"
+
+[lints]
+workspace = true
+
+[package.metadata.docs.rs]
+all-features = true
+targets = ["x86_64-unknown-linux-gnu", "wasm32-unknown-unknown"]
