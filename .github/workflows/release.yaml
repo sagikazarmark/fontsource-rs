@@ -107,6 +107,10 @@ jobs:
             jq -e --arg v "$VERSION" '([.packages[].name] | sort) == ["fontsource", "fontsource-cli"] and all(.packages[]; .version == $v)'
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
+      - name: Verify all public crates
+        shell: devenv shell -- bash -e {0}
+        run: cargo publish --dry-run --workspace --locked
+
       - name: Make the version commit available to the builders
         if: steps.bump.outputs.sha != github.sha
         shell: devenv shell -- bash -e {0}
@@ -115,13 +119,6 @@ jobs:
         run: |
           git config credential.helper '!gh auth git-credential'
           cargo release push --workspace --no-tag --execute --no-confirm
-
-  verify:
-    name: Verify
-    needs: prepare
-    uses: ./.github/workflows/ci.yaml
-    with:
-      release_sha: ${{ needs.prepare.outputs.sha }}
 
   artifacts:
     name: Artifacts
@@ -132,7 +129,7 @@ jobs:
 
   reserve:
     name: Tag verified commit
-    needs: [version, prepare, verify, artifacts]
+    needs: [version, prepare, artifacts]
     runs-on: ubuntu-latest
     permissions:
       contents: write

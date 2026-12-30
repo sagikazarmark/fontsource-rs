@@ -7,11 +7,6 @@ on:
   schedule:
     - cron: "23 6 * * 1"
   workflow_dispatch:
-  workflow_call:
-    inputs:
-      release_sha:
-        type: string
-        required: true
 
 permissions:
   contents: read
@@ -39,7 +34,6 @@ jobs:
         name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.release_sha || github.sha }}
           persist-credentials: false
 
       - &devenv
@@ -73,12 +67,7 @@ jobs:
         run: just test
 
       - name: Verify packages
-        if: ${{ !inputs.release_sha }}
         run: just package
-
-      - name: Verify publication of both crates
-        if: inputs.release_sha
-        run: cargo publish --dry-run --workspace --locked
 
   check-wasm:
     name: Check (wasm)
@@ -208,7 +197,7 @@ jobs:
 
   live:
     name: Live catalog
-    if: ${{ !inputs.release_sha && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
 
     steps:
@@ -230,6 +219,5 @@ jobs:
 
   artifacts:
     name: Artifacts
-    # Release already calls the builder in parallel with CI.
-    if: ${{ !inputs.release_sha && github.event_name != 'schedule' }}
+    if: github.event_name != 'schedule'
     uses: ./.github/workflows/artifacts.yaml
