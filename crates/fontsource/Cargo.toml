@@ -24,7 +24,7 @@ http = "1"
 http-body = "1"
 http-body-util = "0.1"
 # Match the generator pinned in the justfile.
-oas3-gen-support = { version = "=0.29.0", default-features = false }
+oas3-gen-support = { version = "=0.29.1", default-features = false }
 regex = "1"
 reqwest = { version = "0.13", default-features = false, features = ["rustls"], optional = true }
 semver = "1"
