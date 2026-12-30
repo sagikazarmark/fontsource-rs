@@ -1,6 +1,7 @@
 {
   lib,
   rustPlatform,
+  stdenv,
   pkg-config,
   aws-lc,
   target ? null,
@@ -36,6 +37,8 @@ rustPlatform.buildRustPackage (
       {
         inherit target;
         bin = "fontsource";
+        # Cargo fingerprints the vendor path, which varies per build on Darwin.
+        cacheDependencies = stdenv.buildPlatform.isLinux;
       }
   )
 )
