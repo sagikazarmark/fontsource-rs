@@ -40,7 +40,7 @@ url = "2"
 validator = { version = "0.21", features = ["derive"] }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
-dirs = "6"
+dirs = "7"
 tempfile = { workspace = true }
 tokio = { workspace = true, features = ["fs", "rt"] }
 toml = { workspace = true, optional = true }
