@@ -17,22 +17,19 @@ permissions:
   contents: read
 
 env:
+  CARGO_TERM_COLOR: always
   CARGO_PROFILE_DEV_DEBUG: "0"
   CARGO_INCREMENTAL: "0"
 
+defaults:
+  run:
+    shell: devenv shell -- bash -eo pipefail {0}
+
 jobs:
-  native:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: ubuntu-latest
-            toolchain: "1.91.0"
-          - os: macos-latest
-            toolchain: stable
-          - os: windows-latest
-            toolchain: stable
-    runs-on: ${{ matrix.os }}
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+
     steps:
       - &checkout
         name: Checkout repository
@@ -40,38 +37,188 @@ jobs:
         with:
           ref: ${{ inputs.release_sha || github.sha }}
           persist-credentials: false
-      - run: rustup toolchain install ${{ matrix.toolchain }} --profile minimal
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with:
-          save-if: ${{ github.ref == 'refs/heads/main' }}
-      - run: cargo +${{ matrix.toolchain }} test --workspace --all-features --locked
 
-  checks:
-    runs-on: ubuntu-latest
-    steps:
-      - *checkout
-      - uses: sagikazarmark/setup-devenv@e37feb35a23781b60257c52d6ecdffb1dfbd3247 # v0.5.0
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - &devenv
+        name: Set up devenv
+        uses: sagikazarmark/setup-devenv@e37feb35a23781b60257c52d6ecdffb1dfbd3247 # v0.5.0
+
+      - &rust-cache
+        name: Set up Rust cache
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
           cmd-format: devenv shell -- {0}
-      - run: devenv shell -- just ci
+
+      - name: Build
+        run: just build
+
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - *checkout
+      - *devenv
+      - *rust-cache
+
+      - name: Run tests
+        run: just test
+
       - name: Verify packages
         if: ${{ !inputs.release_sha }}
-        run: devenv shell -- just package
+        run: just package
+
       - name: Verify publication of both crates
         if: inputs.release_sha
-        run: devenv shell -- cargo publish --dry-run --workspace --locked
-      - name: Check the live catalog and locked example
-        if: ${{ !inputs.release_sha && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+        run: cargo publish --dry-run --workspace --locked
+
+  check-wasm:
+    name: Check (wasm)
+    runs-on: ubuntu-latest
+
+    steps:
+      - *checkout
+      - *devenv
+      - *rust-cache
+
+      - name: Check WebAssembly targets
+        run: just check-wasm
+
+  docs:
+    name: Docs
+    runs-on: ubuntu-latest
+
+    steps:
+      - *checkout
+      - *devenv
+      - *rust-cache
+
+      - name: Build documentation
+        run: just doc
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+
+    steps:
+      - *checkout
+      - *devenv
+      - *rust-cache
+
+      - name: Run fmt
+        run: just fmt
+
+      - name: Run clippy
+        run: just clippy
+
+      - name: Check workflows
+        run: just check-workflows
+
+  generated:
+    name: Generated types
+    runs-on: ubuntu-latest
+
+    steps:
+      - *checkout
+      - *devenv
+      - *rust-cache
+
+      - name: Check generated API types
+        run: just check-generated
+
+  audit:
+    name: Audit
+    runs-on: ubuntu-latest
+
+    steps:
+      - *checkout
+      - *devenv
+
+      - name: Run cargo audit
+        run: just audit
+
+  deny:
+    name: Deny
+    runs-on: ubuntu-latest
+
+    steps:
+      - *checkout
+      - *devenv
+
+      - name: Run cargo deny
+        run: just deny
+
+  msrv:
+    name: MSRV
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        shell: bash
+
+    env:
+      RUSTUP_TOOLCHAIN: "1.91.0"
+
+    steps:
+      - *checkout
+
+      - name: Install the minimum supported Rust version
+        run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+
+      - &rustup-cache
+        name: Set up Rust cache
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Test (all features)
+        run: cargo test --workspace --all-features --locked
+
+  other-os:
+    name: Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+
+    defaults:
+      run:
+        shell: bash
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+
+    steps:
+      - *checkout
+
+      - name: Install Rust from rust-toolchain.toml
+        run: rustup toolchain install
+
+      - *rustup-cache
+
+      - name: Test (all features)
+        run: cargo test --workspace --all-features --locked
+
+  live:
+    name: Live catalog
+    if: ${{ !inputs.release_sha && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - *checkout
+      - *devenv
+      - *rust-cache
+
+      - name: Test the live catalog
+        run: just test-live
+
+      - name: Check the locked example
         run: |
-          devenv shell -- just test-live
-          devenv shell -- just run sync --offline
-          devenv shell -- just run coverage --family roboto --language hu
-          devenv shell -- just run sync --offline --output target/offline
+          just run sync --offline
+          just run coverage --family roboto --language hu
+          just run sync --offline --output target/offline
           diff -r fonts target/offline
-          devenv shell -- just run sync --offline --layout family -o target/families
-          devenv shell -- just run coverage --layout family -o target/families --family roboto --language hu
+          just run sync --offline --layout family -o target/families
+          just run coverage --layout family -o target/families --family roboto --language hu
 
   artifacts:
     name: Artifacts
