@@ -59,7 +59,7 @@ jobs:
         run: just build
 
   test:
-    name: Test
+    name: Tests
     runs-on: ubuntu-latest
 
     steps:
@@ -74,7 +74,7 @@ jobs:
         run: just package
 
   check-wasm:
-    name: Check (wasm)
+    name: Check (wasm32)
     runs-on: ubuntu-latest
 
     steps:
@@ -106,13 +106,13 @@ jobs:
       - *devenv
       - *rust-cache
 
-      - name: Run fmt
+      - name: Check formatting
         run: just fmt
 
-      - name: Run clippy
+      - name: Run Clippy
         run: just clippy
 
-      - name: Check workflows
+      - name: Lint workflows
         run: just check-workflows
 
   generated:
@@ -135,7 +135,7 @@ jobs:
       - *checkout
       - *devenv
 
-      - name: Run cargo audit
+      - name: Audit dependencies
         run: just audit
 
   deny:
@@ -146,7 +146,7 @@ jobs:
       - *checkout
       - *devenv
 
-      - name: Run cargo deny
+      - name: Check dependencies
         run: just deny
 
   msrv:
@@ -176,7 +176,7 @@ jobs:
         run: cargo test --workspace --all-features --locked
 
   other-os:
-    name: Test (${{ matrix.os }})
+    name: Tests (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
 
     defaults:
