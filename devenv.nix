@@ -20,9 +20,8 @@ let
   ];
 in
 {
-  dotenv.enable = true;
-
   cachix.pull = [ "sagikazarmark-ci" ];
+  dotenv.enable = true;
 
   packages = with pkgs; [
     just

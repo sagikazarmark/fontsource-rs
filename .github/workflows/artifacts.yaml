@@ -17,7 +17,7 @@ jobs:
     name: CLI (${{ matrix.target }})
     runs-on: ubuntu-latest
     environment:
-      name: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.release_sha) && 'cachix-ci' || '' }}
+      name: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.release_sha) && vars.CACHIX_CI_CACHE && 'cachix-ci' || '' }}
       deployment: false
     strategy:
       fail-fast: false
@@ -40,8 +40,8 @@ jobs:
         with:
           build-shell: "false"
           cachix-cache: ${{ vars.CACHIX_CI_CACHE }}
-          cachix-auth-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
-          cachix-skip-push: ${{ !secrets.CACHIX_AUTH_TOKEN }}
+          cachix-auth-token: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.release_sha) && vars.CACHIX_CI_CACHE && secrets.CACHIX_AUTH_TOKEN || '' }}
+          cachix-skip-push: ${{ github.ref != 'refs/heads/main' || (github.event_name != 'push' && !inputs.release_sha) || !vars.CACHIX_CI_CACHE || !secrets.CACHIX_AUTH_TOKEN }}
 
       - name: Build
         id: build
