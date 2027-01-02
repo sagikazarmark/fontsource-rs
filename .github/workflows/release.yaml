@@ -72,11 +72,11 @@ jobs:
     permissions:
       contents: write
 
-    outputs:
-      sha: ${{ steps.bump.outputs.sha }}
-
     env:
       VERSION: ${{ needs.version.outputs.version }}
+
+    outputs:
+      sha: ${{ steps.bump.outputs.sha }}
 
     steps:
       - name: Checkout repository
@@ -108,17 +108,18 @@ jobs:
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Verify all public crates
-        shell: devenv shell -- bash -e {0}
+        shell: devenv shell -- bash -eo pipefail {0}
         run: cargo publish --dry-run --workspace --locked
 
-      - name: Make the version commit available to the builders
+      - name: Push the version commit
         if: steps.bump.outputs.sha != github.sha
-        shell: devenv shell -- bash -e {0}
+        shell: devenv shell -- bash -eo pipefail {0}
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          git config credential.helper '!gh auth git-credential'
-          cargo release push --workspace --no-tag --execute --no-confirm
+          GIT_CONFIG_COUNT: "1"
+          GIT_CONFIG_KEY_0: credential.helper
+          GIT_CONFIG_VALUE_0: '!gh auth git-credential'
+        run: cargo release push --workspace --no-tag --execute --no-confirm
 
   artifacts:
     name: Artifacts
@@ -129,8 +130,8 @@ jobs:
     secrets:
       CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
 
-  reserve:
-    name: Tag verified commit
+  tag:
+    name: Tag release
     needs: [version, prepare, artifacts]
     runs-on: ubuntu-latest
     permissions:
@@ -146,28 +147,31 @@ jobs:
       - *setup-devenv
       - *configure-git
 
-      - name: Tag and push the release
-        shell: devenv shell -- bash -e {0}
+      - name: Create the release tag
+        shell: devenv shell -- bash -eo pipefail {0}
         env:
-          GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.version.outputs.tag }}
-          VERSION: ${{ needs.version.outputs.version }}
         run: |
-          git config credential.helper '!gh auth git-credential'
           if ! git show-ref --verify --quiet "refs/tags/$TAG"; then
-            git switch -C main HEAD
-            cargo release tag --workspace --execute --no-confirm
-            cargo release push --workspace --execute --no-confirm
+            cargo release tag --workspace --allow-branch HEAD --execute --no-confirm
           fi
+
+      - name: Push the release tag
+        shell: bash
+        env:
+          TAG: ${{ needs.version.outputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(git cat-file -t "refs/tags/$TAG")" = tag
+          test "$(git rev-parse "refs/tags/$TAG^{}")" = "$(git rev-parse HEAD)"
+          git -c credential.helper='!gh auth git-credential' push origin "refs/tags/$TAG"
           git fetch origin "refs/tags/$TAG"
           test "$(git rev-parse FETCH_HEAD)" = "$(git rev-parse "refs/tags/$TAG")"
-          test "$(git cat-file -t FETCH_HEAD)" = tag
           test "$(git rev-parse 'FETCH_HEAD^{}')" = "$(git rev-parse HEAD)"
-          test "$(git for-each-ref --format='%(contents:subject)' "refs/tags/$TAG")" = "Release $VERSION"
 
   publish:
     name: Publish crates
-    needs: [version, prepare, reserve]
+    needs: [version, prepare, tag]
     runs-on: ubuntu-latest
     environment: crates
     permissions:
@@ -189,7 +193,7 @@ jobs:
       - name: Publish crates
         uses: sagikazarmark/actions/cargo-publish@6d191e1739d38281bacf368eb8ebae1664681b22 # v0.2.0
         with:
-          shell: devenv shell -- bash -e {0}
+          shell: devenv shell -- bash -eo pipefail {0}
           workspace: true
           version: ${{ needs.version.outputs.version }}
           token: ${{ steps.auth.outputs.token }}

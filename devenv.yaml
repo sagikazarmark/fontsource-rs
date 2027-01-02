@@ -26,3 +26,5 @@ inputs:
         follows: nixpkgs
   nixpkgs-multiverse:
     url: github:fzakaria/nixpkgs-multiverse
+imports:
+  - extras/modules
